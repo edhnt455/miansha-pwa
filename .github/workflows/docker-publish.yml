@@ -79,6 +79,9 @@ jobs:
           file: Dockerfile
           push: true
           platforms: linux/amd64
+          # ACR rejects the empty OCI config used by Buildx provenance attestations.
+          provenance: false
+          sbom: false
           tags: ${{ steps.metadata.outputs.tags }}
           labels: ${{ steps.metadata.outputs.labels }}
           cache-from: type=gha
