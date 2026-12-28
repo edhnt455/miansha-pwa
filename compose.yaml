@@ -6,6 +6,7 @@ services:
     ports:
       - "127.0.0.1:8080:80"
     environment:
-      API_UPSTREAM: ${API_UPSTREAM:-http://host.docker.internal:3030}
+      # API_UPSTREAM 可直接填写完整地址。未填写时使用下面的后端 IP 和端口。
+      API_UPSTREAM: ${API_UPSTREAM:-http://${PWA_BACKEND_IP:-host.docker.internal}:${PWA_BACKEND_PORT:-3030}}
     extra_hosts:
       - "host.docker.internal:host-gateway"

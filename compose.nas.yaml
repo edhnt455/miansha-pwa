@@ -1,0 +1,17 @@
+# 所有值写在本文件里，不读取 .env。
+# 只部署 PWA 前端。请把 API_UPSTREAM 改成 PWA 后端的 IP 和端口，不要带末尾斜杠。
+name: miansha-pwa
+
+services:
+  pwa:
+    image: registry.cn-hangzhou.aliyuncs.com/skyhook-image/miansha-pwa:0.1.0
+    container_name: miansha-pwa
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      # 华为云只提供后端，NAS 只提供 PWA 静态页面。
+      # 这是容器访问华为云后端的地址，不是 PWA 对外域名。
+      API_UPSTREAM: http://123.60.67.227:80
+    volumes:
+      - /volume1/docker/Data/miansha-pwa/logs:/var/log/nginx

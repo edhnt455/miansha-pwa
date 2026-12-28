@@ -1,6 +1,6 @@
 # 面杀 PWA
 
-浏览器玩家端。页面请求仍发给现有面杀服务的 `/api`、`/ws` 和 `/media`。本仓库的镜像只提供静态页面，并把这三条路径反代到 `API_UPSTREAM`。
+浏览器玩家端。页面请求发给 PWA 后端的 `/api`、`/ws` 和 `/media`。本仓库的镜像只提供静态页面，并把这三条路径反代到 `API_UPSTREAM`。PWA 前端不包含小程序后端，也不要求小程序后端随前端一起启动。
 
 `shared/api.ts`、体力判断和护甲判断从面杀助手仓库复制。服务端协议变更后，需要把对应文件同步过来再发版。
 
@@ -54,10 +54,14 @@ registry.cn-hangzhou.aliyuncs.com/<命名空间>/miansha-pwa:<版本>
 
 发布时修改根目录 `VERSION`，使用不带 `v` 的语义版本，然后提交并推到 `main`。不要移动已经发出去的版本标签。只改页面代码、不改 `VERSION` 时，工作流不会推新镜像。
 
-部署时复制 `.env.example` 为 `.env`，填入仓库地址、命名空间、已发布版本和面杀服务地址，然后执行：
+部署时复制 `.env.example` 为 `.env`，填入仓库地址、命名空间、已发布版本、PWA 后端 IP 和端口，然后执行：
 
 ```sh
 docker compose up -d
 ```
 
 浏览器访问 `http://127.0.0.1:8080/`。登录码仍由面杀服务的 `WEB_LOGIN_CODES` 决定，不要写进这个仓库。
+
+## NAS 部署
+
+如果使用 `compose.nas.yaml`，PWA 只部署在 NAS，后端继续使用华为云上的统一开发服务。当前容器通过 `http://123.60.67.227:80` 访问后端，PWA 对外地址由 fnkncok 提供，为 `https://miansha.hejiale.vip:16667`。不在 NAS 启动第二套数据库或业务服务。修改 Compose 配置后，在 NAS 的容器管理界面重新部署 `miansha-pwa`，让新配置生效。

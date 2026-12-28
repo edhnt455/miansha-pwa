@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import type { RoomView } from '../shared/api'
-import { clearToken, createRoom, getToken, home, joinRoom, login, room, saveProfile, type HomeResponse } from './api'
+import { clearToken, createRoom, getToken, home, joinRoom, login, room, saveProfile, setToken, type HomeResponse } from './api'
 import RoomScreen from './RoomView.vue'
 
 const loading = ref(false)
@@ -14,19 +14,22 @@ const roomId = ref('')
 const selectedMode = ref<'three' | 'duel' | 'circle' | 'identity'>('three')
 const selectedPool = ref(0)
 const playerName = ref('')
+const playerAvatar = ref(1)
 const connected = ref(false)
 let socket: WebSocket | undefined
 let timer: number | undefined
 
-const loggedIn = computed(() => Boolean(getToken()))
+const loggedIn = ref(Boolean(getToken()))
 const message = (e: unknown) => (e instanceof Error ? e.message : '请求失败，请重试')
 
-async function loadHome() {
+async function loadHome(restore = false) {
   loading.value = true
   error.value = ''
   try {
     data.value = await home()
+    if (restore && data.value.player.room) await openRoom(data.value.player.room)
     playerName.value = data.value.player.name
+    playerAvatar.value = Number(data.value.player.avatar || 1)
     const saved = data.value.player.prefs.settings?.pool
     const found = data.value.pools.findIndex((pool) => pool.id === saved)
     selectedPool.value = found >= 0 ? found : 0
@@ -42,8 +45,9 @@ async function submitLogin() {
   error.value = ''
   try {
     const result = await login(code.value.trim())
-    localStorage.setItem('miansha-web-token', result.token)
-    await loadHome()
+    setToken(result.token)
+    await loadHome(true)
+    loggedIn.value = true
   } catch (e) {
     error.value = message(e)
   } finally {
@@ -54,7 +58,7 @@ async function updateProfile() {
   if (!data.value || !playerName.value.trim()) return
   loading.value = true
   try {
-    data.value.player = await saveProfile({ name: playerName.value.trim(), avatar: Number(data.value.player.avatar || 1), mute: Boolean(data.value.player.prefs.mute), volume: Number(data.value.player.prefs.volume ?? 1) })
+    data.value.player = await saveProfile({ name: playerName.value.trim(), avatar: Number(playerAvatar.value || 1), mute: Boolean(data.value.player.prefs.mute), volume: Number(data.value.player.prefs.volume ?? 1) })
   } catch (e) {
     error.value = message(e)
   } finally {
@@ -154,15 +158,16 @@ function logout() {
   if (timer) clearTimeout(timer)
   closeSocket()
   clearToken()
+  loggedIn.value = false
   data.value = null
 }
-onMounted(() => { if (loggedIn.value) loadHome() })
+onMounted(() => { if (loggedIn.value) loadHome(true) })
 onUnmounted(() => { socket?.close(); if (timer) clearTimeout(timer) })
 </script>
 
 <template>
   <main class="shell" :class="{ wide: view === 'room' && !!currentRoom }">
-    <section v-if="!loggedIn || !data" class="login card">
+    <section v-if="!loggedIn || !data || !getToken()" class="login card">
       <div class="eyebrow">面杀助手 / PWA</div>
       <h1>手机选将，实体牌出牌结算</h1>
       <p class="muted">浏览器版与微信小程序共用同一套房间和战绩。</p>
@@ -175,7 +180,7 @@ onUnmounted(() => { socket?.close(); if (timer) clearTimeout(timer) })
 
     <template v-else-if="view === 'home'">
       <header class="topbar"><div><div class="eyebrow">面杀助手</div><h1>游戏大厅</h1></div><button class="ghost" @click="logout">退出</button></header>
-      <section class="card profile-row"><div><strong>{{ data.player.name || '未设置昵称' }}</strong><span class="muted">　PWA 玩家</span></div><div class="inline"><input v-model="playerName" placeholder="设置昵称" /><button @click="updateProfile">保存</button></div></section>
+      <section class="card profile-row"><div><strong>{{ data.player.name || '未设置昵称' }}</strong><span class="muted">　PWA 玩家</span></div><div class="inline"><input v-model="playerName" placeholder="设置昵称" /><input v-model.number="playerAvatar" class="avatar-input" type="number" min="1" placeholder="头像编号" aria-label="头像编号" /><button @click="updateProfile">保存</button></div></section>
       <p v-if="error" class="error">{{ error }}</p>
       <section class="card">
         <div class="section-title">开一桌</div>

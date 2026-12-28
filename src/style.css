@@ -21,6 +21,7 @@ h1 { margin: .25rem 0; font-size: clamp(1.7rem, 8vw, 2.6rem); }
 .error { color: #fca5a5; }
 .inline { gap: .5rem; }
 .inline input { width: 10rem; }
+.inline .avatar-input { width: 5.5rem; }
 .mode-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: 1rem 0; }
 .full { width: 100%; margin-top: 1rem; }
 .room-row { width: 100%; justify-content: space-between; gap: 1rem; margin-top: .5rem; text-align: left; }
