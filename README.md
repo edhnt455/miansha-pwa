@@ -54,16 +54,10 @@ registry.cn-hangzhou.aliyuncs.com/<命名空间>/miansha-pwa:<版本>
 
 发布时修改根目录 `VERSION`，使用不带 `v` 的语义版本，然后提交并推到 `main`。不要移动已经发出去的版本标签。只改页面代码、不改 `VERSION` 时，工作流不会推新镜像。
 
-部署时复制 `.env.example` 为 `.env`，填入仓库地址、命名空间、已发布版本、PWA 后端 IP 和端口，然后执行：
+部署使用根目录的 `compose.yaml`，其中镜像版本、PWA 监听端口和后端地址直接写在文件中：
 
 ```sh
 docker compose up -d
 ```
 
-`compose.yaml` 使用 `network_mode: host`，不再使用 `ports` 端口映射。通过 `.env` 中的 `PWA_LISTEN` 指定宿主机监听地址和端口，例如 `0.0.0.0:16667`。浏览器访问对应地址。登录码仍由面杀服务的 `WEB_LOGIN_CODES` 决定，不要写进这个仓库。
-
-## NAS 部署
-
-NAS 的 PWA 和后端使用 Linux host 网络。先启动同机后端，确认 `http://127.0.0.1:45321/health` 返回成功，再在 PWA 源码目录执行 `docker compose -f compose.nas.yaml up -d --build`。PWA 监听 8080，Nginx 将 API、媒体及 WebSocket 转至 45321。原 HTTPS 入口可继续反代 8080。
-
-旧镜像在容器内监听 80，不能直接配合新的 host 网络使用。常规 Compose 拉取镜像时，请指定包含本次 Nginx 改动的版本。回滚时同时恢复旧镜像、端口映射和上游地址。切换上游不会迁移华为云数据库或媒体。
+Compose 使用 `network_mode: host`，PWA 监听 `31562`，并将 API、媒体及 WebSocket 转发到 `http://123.60.67.227:31561`。需要更改部署地址时，直接编辑 `compose.yaml`。登录码仍由面杀服务的 `WEB_LOGIN_CODES` 决定，不要写进这个仓库。

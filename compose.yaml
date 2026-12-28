@@ -1,11 +1,13 @@
 name: miansha-pwa
+
 services:
   pwa:
-    image: ${ALIYUN_REGISTRY:?Set ALIYUN_REGISTRY in .env}/${ALIYUN_NAMESPACE:?Set ALIYUN_NAMESPACE in .env}/miansha-pwa:${MIANSHA_PWA_VERSION:?Set MIANSHA_PWA_VERSION in .env}
+    image: registry.cn-hangzhou.aliyuncs.com/skyhook-image/miansha-pwa:0.1.4
+    container_name: miansha-pwa
     restart: unless-stopped
     network_mode: host
     environment:
-      # host 网络下直接监听宿主机地址和端口，可在 .env 中修改。
-      PWA_LISTEN: ${PWA_LISTEN:-127.0.0.1:8080}
-      # API_UPSTREAM 可直接填写完整地址。未填写时使用下面的后端 IP 和端口。
-      API_UPSTREAM: ${API_UPSTREAM:-http://${PWA_BACKEND_IP:-127.0.0.1}:${PWA_BACKEND_PORT:-45321}}
+      PWA_LISTEN: "31562"
+      API_UPSTREAM: http://123.60.67.227:31561
+    volumes:
+      - /volume1/docker/Data/miansha-pwa/logs:/var/log/nginx
