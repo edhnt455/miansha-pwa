@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
 import type { RoomView } from '../shared/api'
-import { clearToken, createRoom, getToken, home, joinRoom, login, room, saveProfile, setToken, type HomeResponse } from './api'
+import { clearToken, createRoom, getToken, heroes as fetchHeroes, home, joinRoom, login, room, saveProfile, setToken, type HomeResponse } from './api'
 import RoomScreen from './RoomView.vue'
 
 const loading = ref(false)
@@ -15,18 +15,28 @@ const selectedMode = ref<'three' | 'duel' | 'circle' | 'identity'>('three')
 const selectedPool = ref(0)
 const playerName = ref('')
 const playerAvatar = ref(1)
+const avatarOptions = ref<Array<{ id: number; name: string; thumb: string }>>([])
 const connected = ref(false)
 let socket: WebSocket | undefined
 let timer: number | undefined
 
 const loggedIn = ref(Boolean(getToken()))
 const message = (e: unknown) => (e instanceof Error ? e.message : '请求失败，请重试')
+const currentAvatar = () => avatarOptions.value.find((avatar) => avatar.id === playerAvatar.value) || avatarOptions.value[0]
+function randomizeAvatar() {
+  const choices = avatarOptions.value.filter((avatar) => avatar.id !== playerAvatar.value)
+  if (choices.length) playerAvatar.value = choices[Math.floor(Math.random() * choices.length)].id
+}
 
 async function loadHome(restore = false) {
   loading.value = true
   error.value = ''
   try {
     data.value = await home()
+    if (!avatarOptions.value.length) {
+      const result = await fetchHeroes()
+      avatarOptions.value = result.rows.filter((hero) => hero.thumb).map((hero) => ({ id: hero.id, name: hero.name, thumb: hero.thumb }))
+    }
     if (restore && data.value.player.room) await openRoom(data.value.player.room)
     playerName.value = data.value.player.name
     playerAvatar.value = Number(data.value.player.avatar || 1)
@@ -180,7 +190,15 @@ onUnmounted(() => { socket?.close(); if (timer) clearTimeout(timer) })
 
     <template v-else-if="view === 'home'">
       <header class="topbar"><div><div class="eyebrow">面杀助手</div><h1>游戏大厅</h1></div><button class="ghost" @click="logout">退出</button></header>
-      <section class="card profile-row"><div><strong>{{ data.player.name || '未设置昵称' }}</strong><span class="muted">　PWA 玩家</span></div><div class="inline"><input v-model="playerName" placeholder="设置昵称" /><input v-model.number="playerAvatar" class="avatar-input" type="number" min="1" placeholder="头像编号" aria-label="头像编号" /><button @click="updateProfile">保存</button></div></section>
+      <section class="card profile-row">
+        <div><strong>{{ data.player.name || '未设置昵称' }}</strong><span class="muted">　PWA 玩家</span></div>
+        <div class="profile-editor">
+          <input v-model="playerName" placeholder="设置昵称" aria-label="用户名" />
+          <button class="avatar-picker" type="button" :title="`当前头像：${currentAvatar()?.name || '武将'}，点击随机更换`" @click="randomizeAvatar"><img v-if="currentAvatar()?.thumb" :src="currentAvatar().thumb" :alt="currentAvatar().name" /><span v-else>武</span><small>{{ currentAvatar()?.name || '随机武将' }}</small></button>
+          <button type="button" @click="randomizeAvatar">换一个</button>
+          <button type="button" @click="updateProfile">保存</button>
+        </div>
+      </section>
       <p v-if="error" class="error">{{ error }}</p>
       <section class="card">
         <div class="section-title">开一桌</div>
