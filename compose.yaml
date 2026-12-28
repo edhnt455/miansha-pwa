@@ -3,10 +3,9 @@ services:
   pwa:
     image: ${ALIYUN_REGISTRY:?Set ALIYUN_REGISTRY in .env}/${ALIYUN_NAMESPACE:?Set ALIYUN_NAMESPACE in .env}/miansha-pwa:${MIANSHA_PWA_VERSION:?Set MIANSHA_PWA_VERSION in .env}
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:8080:80"
+    network_mode: host
     environment:
+      # host 网络下直接监听宿主机地址和端口，可在 .env 中修改。
+      PWA_LISTEN: ${PWA_LISTEN:-127.0.0.1:8080}
       # API_UPSTREAM 可直接填写完整地址。未填写时使用下面的后端 IP 和端口。
-      API_UPSTREAM: ${API_UPSTREAM:-http://${PWA_BACKEND_IP:-host.docker.internal}:${PWA_BACKEND_PORT:-3030}}
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      API_UPSTREAM: ${API_UPSTREAM:-http://${PWA_BACKEND_IP:-127.0.0.1}:${PWA_BACKEND_PORT:-45321}}

@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-打开 `http://127.0.0.1:5173/`。开发服务器把 `/api`、`/ws` 和 `/media` 转到本机 `127.0.0.1:3030`，所以要先启动面杀服务，并配置 `WEB_LOGIN_CODES`。
+打开 `http://127.0.0.1:5173/`。开发服务器把 `/api`、`/ws` 和 `/media` 转到本机 `127.0.0.1:45321`，所以要先启动面杀服务，并配置 `WEB_LOGIN_CODES`。
 
 ```sh
 npm run check
@@ -24,13 +24,13 @@ npm run build
 
 多阶段构建：Node 产出 `dist/`，Nginx 提供页面。容器内 `/healthz` 只表示页面进程存活，不检查面杀服务。
 
-`API_UPSTREAM` 不要带末尾斜杠，例如 `http://127.0.0.1:3030`。未设置时入口脚本使用这个地址。容器访问宿主机上的服务时，用 `http://host.docker.internal:3030`。
+`API_UPSTREAM` 不要带末尾斜杠，例如 `http://127.0.0.1:45321`。未设置时入口脚本使用这个地址。host 网络下可直接用回环地址访问同机后端。
 
 本地构建：
 
 ```sh
 docker build -t miansha-pwa:local .
-docker run --rm -p 127.0.0.1:8080:80 -e API_UPSTREAM=http://host.docker.internal:3030 miansha-pwa:local
+docker run --rm --network host -e PWA_LISTEN=127.0.0.1:8080 -e API_UPSTREAM=http://127.0.0.1:45321 miansha-pwa:local
 ```
 
 ## 发布到阿里云
@@ -60,8 +60,10 @@ registry.cn-hangzhou.aliyuncs.com/<命名空间>/miansha-pwa:<版本>
 docker compose up -d
 ```
 
-浏览器访问 `http://127.0.0.1:8080/`。登录码仍由面杀服务的 `WEB_LOGIN_CODES` 决定，不要写进这个仓库。
+`compose.yaml` 使用 `network_mode: host`，不再使用 `ports` 端口映射。通过 `.env` 中的 `PWA_LISTEN` 指定宿主机监听地址和端口，例如 `0.0.0.0:16667`。浏览器访问对应地址。登录码仍由面杀服务的 `WEB_LOGIN_CODES` 决定，不要写进这个仓库。
 
 ## NAS 部署
 
-如果使用 `compose.nas.yaml`，PWA 只部署在 NAS，后端继续使用华为云上的统一开发服务。当前容器通过 `http://123.60.67.227:80` 访问后端，PWA 对外地址由 fnkncok 提供，为 `https://miansha.hejiale.vip:16667`。不在 NAS 启动第二套数据库或业务服务。修改 Compose 配置后，在 NAS 的容器管理界面重新部署 `miansha-pwa`，让新配置生效。
+NAS 的 PWA 和后端使用 Linux host 网络。先启动同机后端，确认 `http://127.0.0.1:45321/health` 返回成功，再在 PWA 源码目录执行 `docker compose -f compose.nas.yaml up -d --build`。PWA 监听 8080，Nginx 将 API、媒体及 WebSocket 转至 45321。原 HTTPS 入口可继续反代 8080。
+
+旧镜像在容器内监听 80，不能直接配合新的 host 网络使用。常规 Compose 拉取镜像时，请指定包含本次 Nginx 改动的版本。回滚时同时恢复旧镜像、端口映射和上游地址。切换上游不会迁移华为云数据库或媒体。

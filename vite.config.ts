@@ -7,5 +7,5 @@ export default defineConfig({
   root,
   plugins: [vue()],
   build: { outDir: resolve(root, 'dist'), emptyOutDir: true },
-  server: { port: 5173, proxy: { '/api': 'http://127.0.0.1:3030', '/ws': { target: 'ws://127.0.0.1:3030', ws: true }, '/media': 'http://127.0.0.1:3030' } },
+  server: { port: 5173, proxy: { '/api': 'http://127.0.0.1:45321', '/ws': { target: 'ws://127.0.0.1:45321', ws: true }, '/media': 'http://127.0.0.1:45321' } },
 })

@@ -13,7 +13,8 @@ LABEL org.opencontainers.image.title="miansha-pwa"
 COPY docker/nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY docker/entrypoint.sh /entrypoint.sh
 COPY --from=build /app/dist /usr/share/nginx/html
-ENV API_UPSTREAM=http://127.0.0.1:3030
-EXPOSE 80
-HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD wget -q -O /dev/null http://127.0.0.1/healthz
+ENV API_UPSTREAM=http://127.0.0.1:45321
+ENV PWA_LISTEN=8080
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD-SHELL wget -q -O /dev/null "http://127.0.0.1:$${PWA_LISTEN##*:}/healthz"
 ENTRYPOINT ["/entrypoint.sh"]
