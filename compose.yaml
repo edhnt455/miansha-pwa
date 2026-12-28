@@ -1,0 +1,11 @@
+name: miansha-pwa
+services:
+  pwa:
+    image: ${ALIYUN_REGISTRY:?Set ALIYUN_REGISTRY in .env}/${ALIYUN_NAMESPACE:?Set ALIYUN_NAMESPACE in .env}/miansha-pwa:${MIANSHA_PWA_VERSION:?Set MIANSHA_PWA_VERSION in .env}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+    environment:
+      API_UPSTREAM: ${API_UPSTREAM:-http://host.docker.internal:3030}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

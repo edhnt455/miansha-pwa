@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="400" viewBox="0 0 300 400" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="glow">
+      <stop stop-color="white"/>
+      <stop offset=".32" stop-color="#89eaff" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#485aff" stop-opacity="0"/>
+    </radialGradient>
+    <path id="arc" d="M0 100L64 170 71 151 150 224 211 193 209 177 300 122M0 340L85 255 79 277 150 224 242 301 230 272 300 328M202 111L128 175 159 162 138 227 166 218 115 351" fill="none"/>
+  </defs>
+  <circle cx="150" cy="224" r="160" fill="url(#glow)"/>
+  <use xlink:href="#arc" stroke="#536eff" stroke-width="15" opacity=".55"/>
+  <use xlink:href="#arc" stroke="#80eaff" stroke-width="8"/>
+  <use xlink:href="#arc" stroke="white" stroke-width="4"/>
+</svg>

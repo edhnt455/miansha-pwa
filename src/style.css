@@ -1,0 +1,34 @@
+:root { color-scheme: dark; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #f8fafc; background: #0f172a; font-synthesis: none; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; background: radial-gradient(circle at 50% -10%, #334155 0, #0f172a 42rem); }
+button, input, select { font: inherit; }
+button { border: 0; border-radius: 12px; padding: .75rem 1rem; color: #e5e7eb; background: #263449; cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .55; }
+button.primary, .active { color: white; background: #8c1f28; }
+button.ghost { background: transparent; border: 1px solid #475569; }
+input, select { width: 100%; border: 1px solid #475569; border-radius: 12px; padding: .8rem .9rem; color: #f8fafc; background: #172033; }
+label { display: grid; gap: .45rem; color: #cbd5e1; }
+.shell { width: min(100% - 2rem, 680px); margin: 0 auto; padding: max(2rem, env(safe-area-inset-top)) 0 calc(3rem + env(safe-area-inset-bottom)); }
+.card { margin: 1rem 0; padding: 1.1rem; border: 1px solid #334155; border-radius: 18px; background: rgba(15, 23, 42, .88); box-shadow: 0 12px 35px rgba(0,0,0,.15); }
+.login { margin-top: 12vh; }
+.login form { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.topbar, .profile-row, .inline, .section-title, .room-row, .seat { display: flex; align-items: center; }
+.topbar, .profile-row, .section-title { justify-content: space-between; gap: 1rem; }
+.topbar { margin-bottom: 1.2rem; }
+h1 { margin: .25rem 0; font-size: clamp(1.7rem, 8vw, 2.6rem); }
+.eyebrow { color: #eab308; letter-spacing: .08em; font-size: .78rem; }
+.muted, small { color: #94a3b8; }
+.error { color: #fca5a5; }
+.inline { gap: .5rem; }
+.inline input { width: 10rem; }
+.mode-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: 1rem 0; }
+.full { width: 100%; margin-top: 1rem; }
+.room-row { width: 100%; justify-content: space-between; gap: 1rem; margin-top: .5rem; text-align: left; }
+.room-row span:first-child { display: grid; gap: .2rem; }
+.join { color: #fbbf24; }
+.empty { padding: 1.5rem 0 .5rem; text-align: center; color: #64748b; }
+.seats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+.seat { min-height: 6rem; flex-direction: column; justify-content: center; gap: .25rem; border: 1px solid #334155; border-radius: 14px; }
+.seat.online { border-color: #8c1f28; }
+.seat-no { color: #eab308; font-size: .75rem; }
+@media (max-width: 480px) { .mode-grid { grid-template-columns: repeat(2, 1fr); } .profile-row { align-items: stretch; flex-direction: column; } .inline input { flex: 1; width: auto; } }

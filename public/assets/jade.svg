@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="48" viewBox="0 0 44 48">
+  <defs>
+    <radialGradient id="jade" cx="32%" cy="26%" r="79%">
+      <stop stop-color="#c5ffbb"/>
+      <stop offset=".35" stop-color="#55d995"/>
+      <stop offset=".69" stop-color="#0e9965"/>
+      <stop offset=".89" stop-color="#006744"/>
+      <stop offset="1" stop-color="#35c987"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#jade)" fill-rule="evenodd" stroke="#095f43" stroke-width="2"
+    d="M6 44C21 41 25 33 23 27C14 34 3 28 3 17C3 6 14 1 23 3C36 5 43 18 39 30C35 42 21 48 6 44Z
+       M13 17a5 5 0 1 0 10 0a5 5 0 1 0-10 0"/>
+  <path d="M8 14Q12 4 24 7M31 10L33 12M34 33Q30 40 21 42" fill="none" stroke="#edffdf" stroke-width="3" stroke-linecap="round" opacity=".86"/>
+</svg>
