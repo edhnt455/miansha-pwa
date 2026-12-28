@@ -14,6 +14,16 @@ export const getToken = () => localStorage.getItem(tokenKey) || ''
 export const setToken = (token: string) => localStorage.setItem(tokenKey, token)
 export const clearToken = () => localStorage.removeItem(tokenKey)
 
+// randomUUID is unavailable in some older browsers and in non-secure HTTP contexts.
+function requestId() {
+  if (typeof globalThis.crypto?.randomUUID === 'function') return globalThis.crypto.randomUUID()
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (char) => {
+    const value = Math.floor(Math.random() * 16)
+    const nibble = char === 'x' ? value : (value & 0x3) | 0x8
+    return nibble.toString(16)
+  })
+}
+
 async function request<T>(path: string, init: RequestInit = {}) {
   const headers = new Headers(init.headers)
   headers.set('Content-Type', 'application/json')
@@ -45,9 +55,9 @@ export const profile = () => request<{ player: Player; history: unknown[] }>('me
 export const saveProfile = (data: { name: string; avatar: number; mute: boolean; volume: number }) =>
   request<Player>('me', { method: 'PUT', body: JSON.stringify(data) })
 export const createRoom = (value: Record<string, unknown>, pool: number) =>
-  request<{ room: RoomView }>('rooms', { method: 'POST', body: JSON.stringify({ action: 'create', request: crypto.randomUUID(), value: { ...value, pool } }) })
+  request<{ room: RoomView }>('rooms', { method: 'POST', body: JSON.stringify({ action: 'create', request: requestId(), value: { ...value, pool } }) })
 export const joinRoom = (id: string) =>
-  request<{ room: RoomView }>(`rooms/${encodeURIComponent(id)}/join`, { method: 'POST', body: JSON.stringify({ request: crypto.randomUUID() }) })
+  request<{ room: RoomView }>(`rooms/${encodeURIComponent(id)}/join`, { method: 'POST', body: JSON.stringify({ request: requestId() }) })
 export const room = (id: string) => request<RoomView>(`rooms/${encodeURIComponent(id)}`)
 export const heroes = (query = '') => request<{ rows: Array<{ id: number; name: string; faction: string; pack: string; thumb: string }>; total: number }>(`heroes?q=${encodeURIComponent(query)}`)
 
@@ -57,7 +67,7 @@ export function roomAction(
 ) {
   return request<{ room: RoomView | null }>(`rooms/${encodeURIComponent(id)}/actions`, {
     method: 'POST',
-    body: JSON.stringify({ request: crypto.randomUUID(), ...body }),
+    body: JSON.stringify({ request: requestId(), ...body }),
   })
 }
 
