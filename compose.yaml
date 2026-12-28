@@ -2,7 +2,7 @@ name: miansha-pwa
 
 services:
   pwa:
-    image: registry.cn-hangzhou.aliyuncs.com/skyhook-image/miansha-pwa:0.1.4
+    image: registry.cn-hangzhou.aliyuncs.com/skyhook-image/miansha-pwa:0.1.6
     container_name: miansha-pwa
     restart: unless-stopped
     network_mode: host
