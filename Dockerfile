@@ -16,5 +16,5 @@ COPY --from=build /app/dist /usr/share/nginx/html
 ENV API_UPSTREAM=http://127.0.0.1:45321
 ENV PWA_LISTEN=8080
 EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD-SHELL wget -q -O /dev/null "http://127.0.0.1:$${PWA_LISTEN##*:}/healthz"
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD /bin/sh -c 'wget -q -O /dev/null "http://127.0.0.1:$${PWA_LISTEN##*:}/healthz"'
 ENTRYPOINT ["/entrypoint.sh"]
